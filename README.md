@@ -6,7 +6,7 @@ AmigosJaén es una plataforma web para conectar personas en Jaén y alrededores,
 
 Puedes consultar el estado de la web accediendo a:
 
-https://localhost:5000/
+https://amigosjaen.netlify.app
 
 ## Características principales
 
