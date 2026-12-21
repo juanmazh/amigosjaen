@@ -81,12 +81,11 @@ router.get('/:id', async (req, res) => {
 });
 
 // Modificar la ruta de creación de publicaciones para manejar etiquetas
-router.post('/', async (req, res) => {
+router.post('/', verificarToken, async (req, res) => {
   try {
-    console.log('Datos recibidos en el backend:', req.body); // Log para depurar los datos recibidos
-    const { titulo, contenido, usuarioId, etiquetas } = req.body;
+    const { titulo, contenido, etiquetas } = req.body;
 
-    if (!titulo || !contenido || !usuarioId) {
+    if (!titulo || !contenido) {
       return res.status(400).json({ msg: 'Faltan campos requeridos' });
     }
 
@@ -94,7 +93,7 @@ router.post('/', async (req, res) => {
     const publicacion = await Publicacion.create({
       titulo,
       contenido,
-      UsuarioId: usuarioId,
+      UsuarioId: req.usuario.id,
     });
 
     // Manejar etiquetas
@@ -124,8 +123,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Ruta para asociar etiquetas a una publicación
-router.post('/:id/etiquetas', async (req, res) => {
+// Ruta para asociar etiquetas a una publicación (dueño o admin)
+router.post('/:id/etiquetas', verificarToken, async (req, res) => {
   try {
     const { id } = req.params;
     const { etiquetas } = req.body; // Array de nombres de etiquetas
@@ -133,6 +132,9 @@ router.post('/:id/etiquetas', async (req, res) => {
     const publicacion = await Publicacion.findByPk(id);
     if (!publicacion) {
       return res.status(404).json({ msg: 'Publicación no encontrada' });
+    }
+    if (publicacion.UsuarioId !== req.usuario.id && req.usuario.rol !== 'admin') {
+      return res.status(403).json({ msg: 'No tienes permiso para editar esta publicación' });
     }
 
     const etiquetasCreadas = await Promise.all(

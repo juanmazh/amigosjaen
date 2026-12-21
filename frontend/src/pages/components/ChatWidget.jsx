@@ -104,7 +104,6 @@ const ChatWidget = () => {
     if (!nuevoMensaje.trim() || !usuarioActivo) return;
     if (!socket) return;
     socket.emit('mensajeDirecto', {
-      remitenteId: usuario.id,
       destinatarioId: usuarioActivo.id,
       contenido: nuevoMensaje,
     });

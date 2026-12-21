@@ -1,7 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { sequelize } = require('./models');
+const { sequelize, MensajeDirecto } = require('./models');
 const http = require('http');
 const socketIo = require('socket.io');
 
@@ -15,25 +15,26 @@ const mensajesDirectosRoutes = require('./routes/mensajesDirectos');
 const valoracionesRoutes = require('./routes/valoraciones');
 const notificacionesRoutes = require('./routes/notificaciones');
 const realtime = require('./realtime');
+const autenticar = require('./middleware/autenticar');
 
 const app = express();
 app.use(express.json());
 
 const PORT = process.env.PORT || 5000;
 
+// Orígenes permitidos: desarrollo local, la web publicada y sus vistas previas de
+// Netlify (deploy-preview-12--amigosjaen.netlify.app). Se comparan enteros: mirar solo
+// cómo empiezan o acaban dejaría pasar webs de otros, como localhost.otraweb.com.
+const ORIGENES_PERMITIDOS = [
+  /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
+  /^https:\/\/([a-z0-9-]+--)?amigosjaen\.netlify\.app$/,
+];
+const FRONTEND_URL = (process.env.FRONTEND_URL || '').replace(/\/$/, '').toLowerCase();
+
 const isOriginAllowed = (origin) => {
   if (!origin) return true;
-  const o = origin.replace(/\/$/, '').toLowerCase();
-  // Locales
-  if (o.startsWith('http://localhost') || o.startsWith('http://127.0.0.1')) return true;
-  // Netlify (cualquier subdominio)
-  if (o.endsWith('.netlify.app')) return true;
-  // FRONTEND_URL explícita
-  if (process.env.FRONTEND_URL) {
-    const allowed = process.env.FRONTEND_URL.replace(/\/$/, '').toLowerCase();
-    if (o === allowed) return true;
-  }
-  return false;
+  const o = origin.toLowerCase();
+  return o === FRONTEND_URL || ORIGENES_PERMITIDOS.some((patron) => patron.test(o));
 };
 
 const corsOptions = {
@@ -70,28 +71,39 @@ const io = socketIo(server, {
 });
 
 realtime.setIo(io);
-const { usuariosConectados } = realtime;
+
+// Solo se conecta quien trae una sesión válida. A partir de aquí la identidad sale
+// siempre de socket.data.usuarioId, nunca de lo que mande el cliente.
+io.use(async (socket, next) => {
+  try {
+    const usuario = await autenticar(socket.handshake.auth?.token);
+    if (!usuario) return next(new Error('Sesión no válida'));
+    socket.data.usuarioId = usuario.id;
+    next();
+  } catch (error) {
+    console.error('Error al autenticar el socket:', error);
+    next(new Error('Error al comprobar la sesión'));
+  }
+});
 
 io.on('connection', (socket) => {
-  socket.on('registrarUsuario', (userId) => {
-    usuariosConectados.set(Number(userId), socket.id);
-    socket.userId = Number(userId);
-  });
+  const remitenteId = socket.data.usuarioId;
+  socket.join(realtime.salaDe(remitenteId));
 
+  // El try cubre toda la función: un error sin capturar aquí tumba el servidor.
   socket.on('mensajeDirecto', async (data) => {
-    const { remitenteId, destinatarioId, contenido } = data;
-    const { MensajeDirecto } = require('./models');
-    const mensaje = await MensajeDirecto.create({ remitenteId, destinatarioId, contenido, leido: false });
-    const destinatarioSocketId = usuariosConectados.get(destinatarioId);
-    if (destinatarioSocketId) {
-      io.to(destinatarioSocketId).emit('nuevoMensaje', mensaje);
-      io.to(destinatarioSocketId).emit('notificacion', { tipo: 'mensaje', remitenteId });
-    }
-    socket.emit('mensajeEnviado', mensaje);
-  });
+    try {
+      const destinatarioId = Number(data?.destinatarioId);
+      const contenido = data?.contenido;
+      if (!Number.isInteger(destinatarioId) || typeof contenido !== 'string' || !contenido.trim()) return;
 
-  socket.on('disconnect', () => {
-    if (socket.userId) usuariosConectados.delete(socket.userId);
+      const mensaje = await MensajeDirecto.create({ remitenteId, destinatarioId, contenido, leido: false });
+      realtime.emitirAUsuario(destinatarioId, 'nuevoMensaje', mensaje);
+      realtime.emitirAUsuario(destinatarioId, 'notificacion', { tipo: 'mensaje', remitenteId });
+      socket.emit('mensajeEnviado', mensaje);
+    } catch (error) {
+      console.error('Error al enviar un mensaje directo:', error.message);
+    }
   });
 });
 

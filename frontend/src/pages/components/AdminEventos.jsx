@@ -26,8 +26,8 @@ const AdminEventos = ({ eventos, asistentesEventos, abrirFormularioEvento, elimi
                 {asistentesEventos[e.id]?.length > 0 ? (
                   <button
                     onClick={() => MySwal.fire({
-                      title: `Asistentes — ${e.titulo}`,
-                      html: `<ul style='text-align:left'>${asistentesEventos[e.id].map(a => `<li>${a.nombre} (${a.email})</li>`).join('')}</ul>`,
+                      title: <>Asistentes — {e.titulo}</>,
+                      html: <ul style={{ textAlign: 'left' }}>{asistentesEventos[e.id].map((a) => <li key={a.id}>{a.nombre}</li>)}</ul>,
                       confirmButtonText: 'Cerrar',
                     })}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-olivo-100 text-olivo-700 text-xs font-medium hover:bg-olivo-300/40 transition-colors"

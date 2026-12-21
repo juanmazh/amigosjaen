@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { useEffect, useState, useContext } from 'react';
 import api from '../api';
+import escaparHtml from '../utils/escaparHtml';
 import AuthContext from '../context/AuthContext';
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -58,9 +59,9 @@ function PublicacionDetalle() {
       title: 'Editar publicación',
       html:
         `<label style='display:block;text-align:left;font-weight:600;margin-bottom:2px;'>Título</label>` +
-        `<input id="swal-titulo" class="swal2-input" value="${publicacion.titulo.replace(/"/g, '&quot;')}" />` +
+        `<input id="swal-titulo" class="swal2-input" value="${escaparHtml(publicacion.titulo)}" />` +
         `<label style='display:block;text-align:left;font-weight:600;margin:8px 0 2px 0;'>Contenido</label>` +
-        `<textarea id="swal-contenido" class="swal2-textarea">${publicacion.contenido.replace(/</g, '&lt;')}</textarea>`,
+        `<textarea id="swal-contenido" class="swal2-textarea">${escaparHtml(publicacion.contenido)}</textarea>`,
       focusConfirm: false,
       showCancelButton: true,
       preConfirm: () => {

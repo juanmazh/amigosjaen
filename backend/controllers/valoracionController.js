@@ -1,4 +1,4 @@
-const { Valoracion, Evento } = require('../models');
+const { Valoracion, Evento, AsistentesEventos } = require('../models');
 
 // Crear o actualizar una valoración
 exports.guardarValoracion = async (req, res) => {
@@ -8,9 +8,11 @@ exports.guardarValoracion = async (req, res) => {
     if (!eventoId || !valor) {
       return res.status(400).json({ msg: 'Evento y valor son obligatorios' });
     }
-    // Solo puede valorar si asistió al evento
     const evento = await Evento.findByPk(eventoId);
     if (!evento) return res.status(404).json({ msg: 'Evento no encontrado' });
+    // Solo puede valorar si asistió al evento
+    const asistio = await AsistentesEventos.findOne({ where: { usuarioId, eventoId } });
+    if (!asistio) return res.status(403).json({ msg: 'Solo puedes valorar eventos a los que has ido' });
     // Buscar si ya existe una valoración
     let valoracion = await Valoracion.findOne({ where: { usuarioId, eventoId } });
     if (valoracion) {

@@ -1,8 +1,7 @@
 //Comprobar si el token JWT es válido y extraer la información del usuario
-const jwt = require('jsonwebtoken');
-const JWT_SECRET = process.env.JWT_SECRET;
+const autenticar = require('./autenticar');
 
-function verificarToken(req, res, next) {
+async function verificarToken(req, res, next) {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
 
@@ -10,13 +9,17 @@ function verificarToken(req, res, next) {
     return res.status(403).json({ mensaje: 'Token no proporcionado' });
   }
 
-  jwt.verify(token, JWT_SECRET, (err, decoded) => {
-    if (err) {
+  try {
+    const usuario = await autenticar(token);
+    if (!usuario) {
       return res.status(403).json({ mensaje: 'Token inválido' });
     }
-    req.usuario = decoded;
+    req.usuario = usuario;
     next();
-  });
+  } catch (error) {
+    console.error('Error al comprobar la sesión:', error);
+    res.status(500).json({ mensaje: 'Error al comprobar la sesión' });
+  }
 }
 
 module.exports = verificarToken;
