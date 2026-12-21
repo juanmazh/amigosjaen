@@ -141,10 +141,7 @@ router.post('/', verificarToken, soloAdmin, async (req, res) => {
       rol,
     });
 
-    // Devolvemos el usuario sin la contraseña
-    const { password: _, ...usuarioSinPassword } = nuevoUsuario.toJSON();
-
-    res.status(201).json({ usuario: usuarioSinPassword });
+    res.status(201).json({ usuario: nuevoUsuario });
   } catch (error) {
     console.error(error);
     res.status(500).json({ msg: 'Error al crear el usuario' });
@@ -212,7 +209,7 @@ router.get('/publicos', async (req, res) => {
 router.get('/:id', async (req, res) => {
   try {
     const usuario = await Usuario.findByPk(req.params.id, {
-      attributes: ['id', 'nombre', 'email', 'createdAt', 'rol', 'avatarUrl']
+      attributes: ['id', 'nombre', 'createdAt', 'avatarUrl']
     });
     if (!usuario) return res.status(404).json({ msg: 'Usuario no encontrado' });
     res.json(usuario);
@@ -283,7 +280,7 @@ router.get('/:id/seguidores-lista', async (req, res) => {
       include: [{
         model: Usuario,
         as: 'seguidor',
-        attributes: ['id', 'nombre', 'email', 'avatarUrl']
+        attributes: ['id', 'nombre', 'avatarUrl']
       }]
     });
     // Extraer solo los datos del usuario seguidor
@@ -305,7 +302,7 @@ router.get('/:id/seguidos', async (req, res) => {
       include: [{
         model: Usuario,
         as: 'seguido',
-        attributes: ['id', 'nombre', 'email', 'avatarUrl']
+        attributes: ['id', 'nombre', 'avatarUrl']
       }]
     });
     // Extraer solo los datos del usuario seguido

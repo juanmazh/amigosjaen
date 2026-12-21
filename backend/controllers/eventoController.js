@@ -169,7 +169,7 @@ const obtenerAsistentes = async (req, res) => {
     const { id } = req.params; // id del evento
     const asistentes = await AsistentesEventos.findAll({
       where: { eventoId: id },
-      include: [{ model: require("../models/Usuario"), attributes: ["id", "nombre", "email"] }],
+      include: [{ model: require("../models/Usuario"), attributes: ["id", "nombre"] }],
     });
     res.json(asistentes.map(a => a.Usuario));
   } catch (error) {

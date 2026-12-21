@@ -44,7 +44,6 @@ function CrearPublicacion({ onPublicacionCreada }) {
         titulo,
         contenido,
         etiquetas: etiquetas.map(et => et.trim()),
-        usuarioId: usuario.id,
       });
       Swal.fire("¡Publicado!", "Tu publicación se ha creado con éxito", "success");
       setTitulo(""); setContenido(""); setEtiquetas([]);

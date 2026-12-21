@@ -14,11 +14,14 @@ const DOMINIOS_PERMITIDOS = [
 
 // Función REGISTER
 exports.register = async (req, res) => {
-  const { nombre, email, contraseña, rol } = req.body;
+  const { nombre, email, contraseña } = req.body;
 
   // Validación básica de los campos
   if (!nombre || !email || !contraseña) {
     return res.status(400).json({ msg: 'Todos los campos son obligatorios' });
+  }
+  if ([nombre, email, contraseña].some((campo) => typeof campo !== 'string')) {
+    return res.status(400).json({ msg: 'Los datos no son válidos' });
   }
 
   // Validar dominio del email
@@ -45,7 +48,7 @@ exports.register = async (req, res) => {
       nombre,
       email,
       contraseña: contraseñaHasheada,
-      rol: rol || 'usuario',  // es 'usuario' siempre
+      rol: 'usuario', // los administradores solo se crean desde el panel
     });
 
     // Crear el token JWT
@@ -64,8 +67,11 @@ exports.register = async (req, res) => {
       },
     });
   } catch (error) {
+    if (error.name === 'SequelizeUniqueConstraintError') {
+      return res.status(400).json({ msg: 'Ese nombre o correo ya está en uso' });
+    }
     console.error(error);
-    res.status(500).json({ msg: 'Error al registrar usuario', error });
+    res.status(500).json({ msg: 'Error al registrar usuario' });
   }
 };
 

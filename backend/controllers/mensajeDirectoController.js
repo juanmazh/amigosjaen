@@ -80,6 +80,9 @@ exports.marcarComoLeido = async (req, res) => {
 exports.obtenerConversaciones = async (req, res) => {
   try {
     const usuarioId = parseInt(req.params.usuarioId);
+    if (usuarioId !== req.usuario.id) {
+      return res.status(403).json({ error: 'Solo puedes ver tus propias conversaciones.' });
+    }
     // Buscar todos los mensajes donde el usuario es remitente o destinatario
     const mensajes = await MensajeDirecto.findAll({
       where: {
@@ -90,8 +93,8 @@ exports.obtenerConversaciones = async (req, res) => {
       },
       order: [['createdAt', 'DESC']],
       include: [
-        { model: Usuario, as: 'remitente', attributes: ['id', 'nombre', 'email'] },
-        { model: Usuario, as: 'destinatario', attributes: ['id', 'nombre', 'email'] },
+        { model: Usuario, as: 'remitente', attributes: ['id', 'nombre', 'avatarUrl'] },
+        { model: Usuario, as: 'destinatario', attributes: ['id', 'nombre', 'avatarUrl'] },
       ],
     });
 

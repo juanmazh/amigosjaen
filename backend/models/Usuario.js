@@ -27,4 +27,10 @@ const Usuario = sequelize.define('Usuario', {
   },
 });
 
+// El hash de la contraseña no sale nunca en una respuesta, aunque se envíe el modelo entero.
+Usuario.prototype.toJSON = function () {
+  const { contraseña, ...datos } = this.get();
+  return datos;
+};
+
 module.exports = Usuario;

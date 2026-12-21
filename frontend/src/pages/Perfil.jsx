@@ -138,10 +138,7 @@ const Perfil = () => {
                   {listaSeguidores.map((u) => (
                     <li key={u.id} className="py-3 flex items-center gap-3">
                       <Avatar nombre={u.nombre} url={u.avatarUrl} size={40} />
-                      <div>
-                        <p className="font-medium text-piedra-900">{u.nombre}</p>
-                        <p className="text-xs text-piedra-500">{u.email}</p>
-                      </div>
+                      <p className="font-medium text-piedra-900">{u.nombre}</p>
                     </li>
                   ))}
                 </ul>

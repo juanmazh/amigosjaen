@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { FaCalendar, FaMapMarkerAlt, FaUsers } from "react-icons/fa";
 import api from "../api";
+import escaparHtml from "../utils/escaparHtml";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import { useAuth } from "../context/AuthContext";
@@ -119,17 +120,17 @@ function EventoDetalle() {
       title: 'Editar evento',
       html:
         `<label style='display:block;text-align:left;font-weight:600;margin-bottom:2px;'>Título</label>` +
-        `<input id="swal-titulo" class="swal2-input" value="${evento.titulo.replace(/"/g, '&quot;')}" />` +
+        `<input id="swal-titulo" class="swal2-input" value="${escaparHtml(evento.titulo)}" />` +
         `<label style='display:block;text-align:left;font-weight:600;margin:8px 0 2px 0;'>Descripción</label>` +
-        `<textarea id="swal-descripcion" class="swal2-textarea">${evento.descripcion.replace(/</g, '&lt;')}</textarea>` +
+        `<textarea id="swal-descripcion" class="swal2-textarea">${escaparHtml(evento.descripcion)}</textarea>` +
         `<label style='display:block;text-align:left;font-weight:600;margin:8px 0 2px 0;'>Fecha</label>` +
         `<input id="swal-fecha" class="swal2-input" type="date" value="${fechaValor}" />` +
         `<label style='display:block;text-align:left;font-weight:600;margin:8px 0 2px 0;'>Hora</label>` +
         `<input id="swal-hora" class="swal2-input" type="time" value="${horaValor}" />` +
         `<label style='display:block;text-align:left;font-weight:600;margin:8px 0 2px 0;'>Localización</label>` +
-        `<input id="swal-localizacion" class="swal2-input" value="${evento.localizacion || ''}" />` +
+        `<input id="swal-localizacion" class="swal2-input" value="${escaparHtml(evento.localizacion)}" />` +
         `<label style='display:block;text-align:left;font-weight:600;margin:8px 0 2px 0;'>Etiquetas (separadas por coma)</label>` +
-        `<input id="swal-etiquetas" class="swal2-input" value="${evento.eventosTags ? evento.eventosTags.map(t => t.nombre).join(',') : ''}" />`,
+        `<input id="swal-etiquetas" class="swal2-input" value="${escaparHtml(evento.eventosTags?.map(t => t.nombre).join(','))}" />`,
       focusConfirm: false,
       showCancelButton: true,
       preConfirm: () => {
@@ -172,7 +173,7 @@ function EventoDetalle() {
         title: 'Asistentes',
         html: `<ul style='text-align:left;list-style:none;padding:0;'>${asistentes.map(a => `
           <li style='margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;'>
-            <span>${a.nombre}</span>
+            <span>${escaparHtml(a.nombre)}</span>
             <button data-id='${a.id}' class='swal2-remove-asistente' style='background:#5B2A86;color:white;border:none;padding:4px 10px;border-radius:5px;cursor:pointer;font-size:13px;'>Eliminar</button>
           </li>`).join('')}</ul>`,
         showCancelButton: true,
@@ -205,7 +206,7 @@ function EventoDetalle() {
     } else {
       Swal.fire({
         title: 'Asistentes',
-        html: `<ul style='text-align:left'>${asistentes.map(a => `<li>${a.nombre}</li>`).join('')}</ul>`,
+        html: `<ul style='text-align:left'>${asistentes.map(a => `<li>${escaparHtml(a.nombre)}</li>`).join('')}</ul>`,
         confirmButtonText: 'Cerrar',
       });
     }

@@ -28,13 +28,14 @@ export const SocketProvider = ({ children }) => {
     // Si ya existe socket, lo reutilizamos (no abrir otro)
     if (socketRef.current) return;
 
-    const s = io(SOCKET_URL, { withCredentials: true });
+    const s = io(SOCKET_URL, {
+      withCredentials: true,
+      // Como función, para que cada reconexión use el token vigente
+      auth: (enviar) => enviar({ token: localStorage.getItem('token') }),
+    });
     socketRef.current = s;
 
-    s.on('connect', () => {
-      s.emit('registrarUsuario', usuario.id);
-      setTick((t) => t + 1);
-    });
+    s.on('connect', () => setTick((t) => t + 1));
 
     return () => {
       s.disconnect();

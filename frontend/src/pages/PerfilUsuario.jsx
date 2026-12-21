@@ -110,8 +110,7 @@ const PerfilUsuario = () => {
             <div className="w-24 h-24 mx-auto mb-4 rounded-full border-4 border-white/30 overflow-hidden">
               <Avatar nombre={usuario.nombre} url={usuario.avatarUrl} size={88} className="border-0" />
             </div>
-            <h1 className="font-display text-4xl sm:text-5xl font-semibold mb-2">{usuario.nombre}</h1>
-            <p className="text-crema-100/80 text-sm mb-6">{usuario.email}</p>
+            <h1 className="font-display text-4xl sm:text-5xl font-semibold mb-6">{usuario.nombre}</h1>
             <div className="flex items-center justify-center gap-6 text-sm mb-6">
               {fechaAlta && (
                 <div>
@@ -168,10 +167,7 @@ const PerfilUsuario = () => {
                   {listaSeguidores.map((u) => (
                     <li key={u.id} className="py-3 flex items-center gap-3">
                       <Avatar nombre={u.nombre} url={u.avatarUrl} size={40} />
-                      <div>
-                        <p className="font-medium text-piedra-900">{u.nombre}</p>
-                        <p className="text-xs text-piedra-500">{u.email}</p>
-                      </div>
+                      <p className="font-medium text-piedra-900">{u.nombre}</p>
                     </li>
                   ))}
                 </ul>
