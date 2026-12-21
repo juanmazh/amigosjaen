@@ -1,54 +1,63 @@
 # AmigosJaén
 
-AmigosJaén es una plataforma web para conectar personas en Jaén y alrededores, facilitando la organización de eventos, actividades y la creación de nuevas amistades. Es un proyecto desarrollado como parte de los estudios de DAW en el IES Virgen del Carmen.
+Red social para hacer planes en Jaén: eventos con mapa, foro y chat en tiempo real. Fue mi proyecto final del CFGS de Desarrollo de Aplicaciones Web en el IES Virgen del Carmen (2025), y lo he seguido mejorando después.
 
-## Demo
+- **Pruébala:** [amigosjaen.netlify.app](https://amigosjaen.netlify.app). La API está en el plan gratuito de Render y se duerme sin visitas, así que la primera carga puede tardar casi un minuto.
+- **Cómo está hecha y por qué:** [juanmazh.dev/amigosjaen](https://juanmazh.dev/amigosjaen/).
 
-Puedes consultar el estado de la web accediendo a:
+## Qué hace
 
-https://amigosjaen.netlify.app
+- **Eventos:** crear, editar e inscribirse, con los asistentes y la ubicación en un mapa.
+- **Foro:** publicaciones con etiquetas y comentarios.
+- **Mensajes directos y avisos en tiempo real** por WebSocket.
+- **Valoraciones** de eventos ya celebrados y reputación de quien los organiza.
+- **Seguidores** para estar al día de lo que hace otra gente.
+- **Panel de administración** de usuarios, publicaciones y eventos.
 
-## Características principales
+## Tecnologías
 
-- **Eventos**: Crea, edita, elimina e inscríbete en eventos locales. Visualiza asistentes y localización en mapa.
-- **Foro**: Publica, comenta y etiqueta temas de interés para la comunidad.
-- **Mensajes directos**: Chatea de forma privada con otros usuarios registrados.
-- **Valoraciones**: Valora eventos finalizados y consulta la reputación de los organizadores.
-- **Sistema de seguidores**: Sigue a otros usuarios y mantente al día de sus actividades.
-- **Autenticación JWT**: Registro, login y gestión de sesiones seguras.
-- **Panel de administración**: Gestión de usuarios, publicaciones y eventos para administradores.
+| Parte | Qué usa |
+| --- | --- |
+| Interfaz | React 19 con Vite, React Router, Tailwind, Axios y Leaflet con OpenStreetMap |
+| API | Node.js con Express, rutas por recurso |
+| Tiempo real | Socket.io; solo acepta conexiones con una sesión válida |
+| Datos | PostgreSQL con Sequelize; los borrados en cascada van dentro de una transacción |
+| Acceso | Contraseñas con bcrypt y sesiones con JWT |
+| Despliegue | Netlify para la web (`netlify.toml`) y Render para la API (`render.yaml`) |
 
-## Tecnologías utilizadas
+La primera versión, la del TFG, usaba MySQL. En 2026 la pasé a PostgreSQL para poder desplegarla gratis, y le añadí notificaciones en tiempo real, fotos de perfil y una revisión de seguridad que cerró los accesos sin permiso a la API, al chat y al panel.
 
-- **Frontend**: React, Vite, TailwindCSS, React Router, Axios, Leaflet (mapas), SweetAlert2
-- **Backend**: Node.js, Express, Sequelize, MySQL, Socket.io, JWT, dotenv
+## Estructura
 
-## Estructura del proyecto
+- `frontend/`: la app de React.
+- `backend/`: la API REST y el servidor de Socket.io.
+- `migrations/` y `config/config.json`: migraciones de Sequelize.
 
-- `/frontend`: Aplicación cliente (React)
-- `/backend`: API RESTful y WebSocket (Node.js/Express)
-- `/migrations`: Migraciones de base de datos (Sequelize)
-- `/seeders`: Datos de ejemplo para desarrollo
+## Arrancar en local
 
-## Instalación y ejecución local
+Necesitas Node.js y un PostgreSQL local con una base de datos vacía llamada `amigosjaen`.
 
-1. Clona el repositorio y entra en la carpeta principal.
-2. Configura la base de datos MySQL y ajusta `config/config.json` según tus credenciales.
-3. Instala dependencias:
-   - Backend: `cd backend && npm install`
-   - Frontend: `cd ../frontend && npm install`
-4. Ejecuta migraciones:
-   - `npx sequelize-cli db:migrate`
-5. Inicia el backend:
-   - `npm start` (desde `/backend`)
-6. Inicia el frontend:
-   - `npm run dev` (desde `/frontend`)
+```bash
+# API, en http://localhost:5000
+cd backend
+cp .env.example .env    # ajusta DB_USER, DB_PASS y JWT_SECRET
+npm install
+npm start
+
+# Web, en http://localhost:5173
+cd ../frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+Al arrancar, la API crea las tablas que falten a partir de los modelos. Con `SYNC_ALTER=true` también aplica los cambios de los modelos a las tablas que ya existen. Úsalo solo cuando lo necesites.
+
+## Desplegar
+
+- **Web:** Netlify compila `frontend/` con `npm run build`. Necesita `VITE_API_URL` y `VITE_SOCKET_URL` apuntando a la API de Render.
+- **API:** Render arranca `backend/` con `node server.js`. Necesita `DATABASE_URL`, `JWT_SECRET` y `FRONTEND_URL`.
 
 ## Contacto
 
-¿Tienes dudas, sugerencias o quieres colaborar? Puedes contactar conmigo en:
-- Email: juanmazh.dev@gmail.com
-
----
-
-Proyecto desarrollado por Juan Manuel Zafra Hernández para DAW 2025.
+Juan Manuel Zafra Hernández · [juanmazh.dev](https://juanmazh.dev) · juanmazh.dev@gmail.com
